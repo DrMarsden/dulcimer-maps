@@ -2,7 +2,7 @@
 
 **Chord shapes and tune walkthroughs for the hammered dulcimer.**
 
-Dulcimer Chord Maps draws a hammered dulcimer as you see it from the player's seat and shows where things are on it. One tab maps chords: every place a triangle or shed shape fits for a chosen chord. The other walks through a tune note by note. It shows which hand strikes each note, where on the instrument to strike it, and where the next move goes. It can also build a backup part from the tune's chords.
+Dulcimer Chord Maps draws a hammered dulcimer as you see it from the player's seat and shows where things are on it. One tab maps chords: every place a triangle or shed shape fits for a chosen chord. One maps scales: every note of any of twelve scales, by degree, with what your tuning can and can't play and a way to run it with both hands. The third walks through a tune note by note. It shows which hand strikes each note, where on the instrument to strike it, and where the next move goes. It can also build a backup part from the tune's chords.
 
 It is one self-contained HTML file. Nothing needs to be installed or run, and it works in any current desktop or tablet browser.
 
@@ -42,6 +42,18 @@ Pick a key, then a chord from the key's numbered chords (I, ii, iii and so on) o
 - **The shed.** Root, third, fifth and octave, split between the hands. The right hand plays a third (the root and the course two up). The left hand plays a fourth (the fifth straight across from the root, and the octave three courses above it). It works across the valley between the bridges and across the treble bridge.
 
 The same shape gives a major or a minor chord depending on where it starts. The map shows this directly instead of explaining it.
+
+## Scales
+
+Pick a root and one of twelve scales: major, Dorian, Phrygian, Lydian, Mixolydian, natural minor, Locrian, harmonic minor, melodic minor (the rising form), major pentatonic, minor pentatonic and blues. The list, the degree labels and the colors are the same as in [Tenor Fretboard Maps](https://github.com/DrMarsden/Tenor-Guitar-Maps), so the two read alike.
+
+- **Every spot of every scale note is lit**, colored by its degree: red for the root, blue for the third, gold for the fifth, purple for the seventh, green for the rest. The notes can show their names or their degree numbers (1, 2, ♭3 and so on).
+- **Spelling follows the scale.** Each degree gets its own letter, so F♯ major has an E♯ and A minor has no sharps. A root on a black key is spelled whichever way gives the scale fewer accidentals.
+- **Formula and steps.** The degrees (`1 · 2 · ♭3 · 4 · 5 · 6 · ♭7`) and the whole and half steps between them. A mode also says which major scale it shares notes with.
+- **On your dulcimer.** The page checks the scale against the tuning. It says how far the scale runs unbroken, which notes are missing elsewhere in the range, and which notes, if any, are nowhere on the instrument. On the Cloud Nine 16/16, D, G and A major, A minor and D Dorian each run unbroken for two and a half to three octaves. B♭ major has no complete octave anywhere.
+- **Paths.** Wherever a whole octave of the scale is on the instrument, or two octaves, the page offers a path from that root. A path is one way to run the scale, with the hands alternating from the walkthrough's lead hand. The spots are chosen by the same search that places a tune. Each note is ringed and marked R or L, and a line joins them in order.
+- **Run it.** Step through the path a note at a time (the arrow keys work too), or play it at one of three speeds, up or up and back down.
+- **Match the tune.** When a tune is loaded in the walkthrough, one button opens the scale of its key and mode.
 
 ## Tune walkthrough
 
@@ -106,6 +118,7 @@ Grace notes, decorations and ornaments are skipped. Where the music has a chord 
 - **Suggested chords are suggestions.** They are worked out from the melody notes in each half bar. A few will be arguable, and chord symbols in the ABC override them.
 - **The sound is synthesized.** It is close enough to check notes and timing, but it is not a recorded dulcimer, and it does not model dampers or sympathetic ringing.
 - **No listening.** The page does not hear the player.
+- **Scale paths are one reading.** Like the tune placement, a path keeps moves short and hands uncrossed. It does not know a teacher's standard patterns. Low paths often stay on the bass bridge, where the hands alternate up the courses.
 - **Saved work lives in one browser.** Use **Back up or restore my tunes** to keep a copy elsewhere.
 - **Phones.** The instrument diagram needs about 640 pixels of width, so on a phone it scrolls sideways. It is designed for tablets and larger screens.
 
@@ -115,7 +128,8 @@ Grace notes, decorations and ornaments are skipped. Where the music has a chord 
 - The tuning is two arrays near the top of the script, `DEF_T` (treble, right side) and `DEF_B` (bass), from the front of the instrument to the back. Changing those adapts the page to a different instrument.
 - Placement is a dynamic-programming search over every candidate spot for every note, and for every pairing of a note with its harmony note. The state is the spot where each hand last struck. The costs are hand travel, crossing, and a small preference for the treble in melodies.
 - Playback schedules notes and clicks on the Web Audio clock a fifth of a second ahead, so timing holds steady at any tempo.
-- The tuning, settings, and tune list are kept in `localStorage`. The page works the same without it.
+- The scale view spells every scale by letter from its root, and computes its coverage and paths from the current tuning, so retuning a course updates it at once.
+- The tuning, settings, scale choice, and tune list are kept in `localStorage`. The page works the same without it.
 
 ## License
 

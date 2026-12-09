@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px/1.4 system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Dulcimer Chord Maps</title>
+<meta name="claude:search" content="An interactive map of a hammered dulcimer seen from the player's seat, with chord shapes, every scale laid out by degree, and ABC tunes stepped through note by note with a hand and a spot for each note. It plays notes, scale runs, tunes and backup parts, and has practice tools such as looping, hands-separate playback and a tempo ramp. A learning aid like a fretboard chart, for the hammered dulcimer.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/abcjs@6.4.4/dist/abcjs-basic-min.js"></script>
 <style>
@@ -12,7 +13,7 @@
 :root{
   --bg:#eef0ec; --panel:#f8f9f6; --ink:#1f2a26; --muted:#5d6b65; --line:#c5ccc6;
   --wood:#d9c7a4; --wood-edge:#a88a5a; --bridge:#5a3f22; --string:#8f8a7e;
-  --root:#b23a2e; --third:#2c6a96; --fifth:#c08a1e; --seventh:#6d4e9e;
+  --root:#b23a2e; --third:#2c6a96; --fifth:#c08a1e; --seventh:#6d4e9e; --x:#2f7f73;
   --scale:#e2e6e0; --scale-ink:#3d4a44; --off:#f4f5f2; --off-ink:#a7b0aa;
   --btn:#fff; --btn-on:#1f2a26; --btn-on-ink:#f8f9f6;
   --rh:#2a6aa0; --lh:#a35a12; --rh-soft:#dce8f2; --lh-soft:#f3e3d0;
@@ -22,13 +23,13 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#171c1a; --panel:#1f2523; --ink:#e6ebe7; --muted:#9aa8a1; --line:#36403c;
   --wood:#3b3123; --wood-edge:#6d5636; --bridge:#c9a46c; --string:#6b665c;
-  --root:#e0645a; --third:#5ea3d6; --fifth:#e2b34a; --seventh:#a988dc;
+  --root:#e0645a; --third:#5ea3d6; --fifth:#e2b34a; --seventh:#a988dc; --x:#4fb3a3;
   --scale:#2b3330; --scale-ink:#c8d2cd; --off:#222826; --off-ink:#55615c;
   --btn:#252c29; --btn-on:#e6ebe7; --btn-on-ink:#171c1a; --rh:#5aa2dc; --lh:#e0954a; --rh-soft:#1f3242; --lh-soft:#3d2c1b; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#171c1a; --panel:#1f2523; --ink:#e6ebe7; --muted:#9aa8a1; --line:#36403c;
   --wood:#3b3123; --wood-edge:#6d5636; --bridge:#c9a46c; --string:#6b665c;
-  --root:#e0645a; --third:#5ea3d6; --fifth:#e2b34a; --seventh:#a988dc;
+  --root:#e0645a; --third:#5ea3d6; --fifth:#e2b34a; --seventh:#a988dc; --x:#4fb3a3;
   --scale:#2b3330; --scale-ink:#c8d2cd; --off:#222826; --off-ink:#55615c;
   --btn:#252c29; --btn-on:#e6ebe7; --btn-on-ink:#171c1a; --rh:#5aa2dc; --lh:#e0954a; --rh-soft:#1f3242; --lh-soft:#3d2c1b; color-scheme:dark}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5}
@@ -111,9 +112,9 @@ details summary{cursor:pointer;font-family:var(--display);font-size:1.15rem}
 <div class="wrap">
   <header>
     <h1>Dulcimer Chord Maps</h1>
-    <p class="sub">Cloud Nine 16/16, tuned to the maker's chart and drawn as you sit at the instrument: longest courses nearest you, treble bridge on the left, bass bridge on the right. Tap any note to hear it. If a course doesn't match your instrument, turn on Retune and fix it; your changes stay in this browser.</p>
+    <p class="sub">Cloud Nine 16/16, tuned to the maker's chart and drawn as you sit at the instrument: longest courses nearest you, treble bridge on the left, bass bridge on the right. Chords, scales and tunes, mapped. Tap any note to hear it. If a course doesn't match your instrument, turn on Retune and fix it; your changes stay in this browser.</p>
   </header>
-  <div class="tabs"><button id="mChords">Chord map</button><button id="mWalk">Tune walkthrough</button></div>
+  <div class="tabs"><button id="mChords">Chord map</button><button id="mScales">Scales</button><button id="mWalk">Tune walkthrough</button></div>
 
   <div class="readout">
     <span class="chordname" id="cname">G</span>
@@ -128,6 +129,14 @@ details summary{cursor:pointer;font-family:var(--display);font-size:1.15rem}
     <span><i style="background:var(--scale);border:1px solid var(--line)"></i>other notes in the key</span>
   </div>
 
+  <div class="legend" id="legScales" hidden>
+    <span><i style="background:var(--root)"></i>root</span>
+    <span><i style="background:var(--third)"></i>third</span>
+    <span><i style="background:var(--fifth)"></i>fifth</span>
+    <span><i style="background:var(--seventh)"></i>seventh</span>
+    <span><i style="background:var(--x)"></i>other scale notes</span>
+    <span><i style="border:2px solid var(--ink)"></i>the path</span>
+  </div>
   <div class="legend" id="legWalk" hidden>
     <span><i style="background:var(--rh)"></i>right hand</span>
     <span><i style="background:var(--lh)"></i>left hand</span>
@@ -209,6 +218,24 @@ details summary{cursor:pointer;font-family:var(--display);font-size:1.15rem}
     </section>
   </section>
 
+  <section class="walk" id="scalePanel" hidden>
+    <div class="controls">
+      <div class="row"><span class="label">Root</span><div class="btns" id="scRoots"></div></div>
+      <div class="row"><span class="label">Scale</span><div class="btns" id="scTypes"></div></div>
+      <div class="row"><span class="label">On the notes</span><div class="btns" id="scLab"></div></div>
+      <div class="row"><span class="label">Path · one way to run the scale, with the hands alternating</span><div class="btns" id="scPaths"></div></div>
+      <div class="row" id="scRunRow"><span class="label">Run it</span>
+        <div class="btns"><button id="scPrev" aria-label="Previous note">◀ Back</button><button id="scPlay" class="play">Play</button><button id="scNext" aria-label="Next note">Next ▶</button><button id="scUD" aria-pressed="false">Up and back down</button></div>
+        <div class="btns" id="scSpeed"></div></div>
+      <div class="row" id="scTuneRow" hidden><div class="btns"><button id="scTune"></button></div></div>
+    </div>
+    <div class="panels">
+      <div class="note"><h2>Formula</h2><p id="scFormula"></p><p class="status" id="scSteps"></p><p class="status" id="scRel"></p></div>
+      <div class="note"><h2>On your dulcimer</h2><p id="scCover"></p></div>
+      <div class="note"><h2>Paths</h2><p>A path is one way to play the scale up, with the hands alternating from the lead hand set in the tune walkthrough. The page picks the spots that keep each hand's moves short and the hands uncrossed, the same way it places a tune, so a path is a sensible fingering, not the only one. Paths are offered from every root where a whole octave, or two, is on the instrument.</p></div>
+    </div>
+  </section>
+
   <div class="controls" id="chordControls">
         <div class="row"><span class="label">Key</span><div class="btns" id="keys"></div></div>
     <div class="row"><span class="label">Chords in the key</span><div class="btns" id="romans"></div></div>
@@ -276,7 +303,8 @@ const KPC={G:7,D:2,A:9,C:0,E:4,F:5};
 const MAJ=[0,2,4,5,7,9,11];
 let key='G',root=7,qual='',tri=true,shed=false;
 let mode='walk',walkFlat=false,walkUsed=new Set();
-const nm=(pc)=>((mode==='walk'?walkFlat:key==='F')?FL:N)[pc];
+let scaleSpell={},scaleFlat=false;
+const nm=(pc)=>{if(mode==='scales'&&scaleSpell[pc])return scaleSpell[pc];return((mode==='walk'?walkFlat:mode==='scales'?scaleFlat:key==='F')?FL:N)[pc];};
 const scalePcs=()=>MAJ.map(i=>(KPC[key]+i)%12);
 function role(pc){const iv=QUAL[qual];const d=(pc-root+12)%12;const i=iv.indexOf(d);return i<0?null:['root','third','fifth','seventh'][i];}
 
@@ -312,14 +340,17 @@ function draw(){
   const C=cells(), sp=scalePcs();
   const at=(col,row)=>C.find(c=>c.col===col&&c.row===row&&c.on);
   if(mode==='chords')drawShapes(C,role,()=>true,tri,shed,'var(--root)','var(--third)');
-  else walkShapes(C);
+  else if(mode==='walk')walkShapes(C);
   C.forEach(c=>{
-    const pc=c.midi%12,ro=(c.on&&mode==='chords')?role(pc):null,inKey=mode==='walk'?walkUsed.has(c.midi):sp.includes(pc);
+    const pc=c.midi%12,sn=mode==='scales'?scaleByPc[pc]:null;
+    let ro=(c.on&&mode==='chords')?role(pc):null;
+    if(sn)ro={r:'root',t:'third',f:'fifth',s:'seventh',x:'x'}[sn.fn];
+    const inKey=mode==='walk'?walkUsed.has(c.midi):mode==='scales'?false:sp.includes(pc);
     const g=el('g',{class:'cell',tabindex:c.on?0:-1,role:'button','aria-label':`${nm(pc)}${Math.floor(c.midi/12)-1}`});
     const fill=!c.on?'var(--off)':ro?`var(--${ro})`:inKey?'var(--scale)':'var(--panel)';
     const ink=!c.on?'var(--off-ink)':ro?'#fff':inKey?'var(--scale-ink)':'var(--muted)';
     el('circle',{cx:X[c.col],cy:Y(c.row),r:15,fill,stroke:ro?'none':'var(--line)','stroke-width':1},g);
-    el('text',{x:X[c.col],y:Y(c.row)+5,'text-anchor':'middle','font-size':14,'font-weight':ro?700:500,fill:ink},g).textContent=nm(pc);
+    el('text',{x:X[c.col],y:Y(c.row)+5,'text-anchor':'middle','font-size':sn&&SC.lab==='deg'?13:14,'font-weight':ro?700:500,fill:ink},g).textContent=sn&&SC.lab==='deg'?sn.lab:nm(pc);
     el('text',{x:X[c.col]+21,y:Y(c.row)+5,'font-size':12,'font-weight':500,fill:'var(--muted)',opacity:c.on?1:.4},g).textContent=Math.floor(c.midi/12)-1;
     const isSel=sel&&sel.row===c.row&&((sel.k==='B')===(c.col==='B'));
     if(isSel)el('circle',{cx:X[c.col],cy:Y(c.row),r:20,fill:'none',stroke:'var(--ink)','stroke-width':2,'stroke-dasharray':'4 3'},g);
@@ -327,6 +358,7 @@ function draw(){
     g.addEventListener('click',act);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act()}});
   });
   if(mode==='walk'){drawWalk();walkReadout();return;}
+  if(mode==='scales'){drawScaleRun();scaleReadout();return;}
   // readout
   const iv=QUAL[qual],tones=iv.map(i=>nm((root+i)%12));
   document.getElementById('cname').textContent=nm(root)+(qual==='°'?'°':qual);
@@ -378,11 +410,11 @@ function editInfo(){const i=document.getElementById('editinfo');
   if(!sel){i.textContent='Tap a course on the map to select it.';return;}
   if(sel.k==='B')i.textContent=`Bass course ${sel.row+1} from the front: ${lab(B[sel.row])}`;
   else i.textContent=`Treble course ${sel.row+1} from the front: right ${lab(T[sel.row])}, left ${lab(T[sel.row]+7)}`;}
-function shift(d){if(!sel)return;const A=sel.k==='B'?B:T;A[sel.row]+=d;save();if(steps.length)recompute();draw();editInfo();pluck(A[sel.row]);}
+function shift(d){if(!sel)return;const A=sel.k==='B'?B:T;A[sel.row]+=d;save();if(steps.length)recompute();if(mode==='scales'){scaleSetup();scaleControls();}draw();editInfo();pluck(A[sel.row]);}
 document.getElementById('edit').onclick=e=>{editing=!editing;e.currentTarget.setAttribute('aria-pressed',editing);document.getElementById('editpanel').hidden=!editing;if(!editing)sel=null;draw();editInfo();};
 document.getElementById('up').onclick=()=>shift(1);
 document.getElementById('down').onclick=()=>shift(-1);
-document.getElementById('reset').onclick=()=>{T=DEF_T.slice();B=DEF_B.slice();save();if(steps.length)recompute();draw();editInfo();};
+document.getElementById('reset').onclick=()=>{T=DEF_T.slice();B=DEF_B.slice();save();if(steps.length)recompute();if(mode==='scales'){scaleSetup();scaleControls();}draw();editInfo();};
 // ---------- Tune walkthrough ----------
 const DEFAULT_ABC=`X: 1
 T: Off To California
@@ -1012,18 +1044,193 @@ document.getElementById('bkRestore').onclick=()=>{
   bkMsg.textContent=`Restored ${n} tune${n===1?'':'s'}${tu?' and the tuning':''}.`;
 };
 
+// ---------- Scales ----------
+// The same twelve scales, degree labels and colors as Tenor Fretboard Maps.
+const SCALES=[
+  {id:'ionian',name:'Major',st:[0,2,4,5,7,9,11],mode:0},
+  {id:'dorian',name:'Dorian',st:[0,2,3,5,7,9,10],mode:1},
+  {id:'phrygian',name:'Phrygian',st:[0,1,3,5,7,8,10],mode:2},
+  {id:'lydian',name:'Lydian',st:[0,2,4,6,7,9,11],mode:3},
+  {id:'mixolydian',name:'Mixolydian',st:[0,2,4,5,7,9,10],mode:4},
+  {id:'aeolian',name:'Natural minor',st:[0,2,3,5,7,8,10],mode:5},
+  {id:'locrian',name:'Locrian',st:[0,1,3,5,6,8,10],mode:6},
+  {id:'harmonic',name:'Harmonic minor',st:[0,2,3,5,7,8,11]},
+  {id:'melodic',name:'Melodic minor',st:[0,2,3,5,7,9,11]},
+  {id:'majpent',name:'Major pentatonic',st:[0,2,4,7,9],deg:[1,2,3,5,6]},
+  {id:'minpent',name:'Minor pentatonic',st:[0,3,5,7,10],deg:[1,3,4,5,7]},
+  {id:'blues',name:'Blues',st:[0,3,5,6,7,10],deg:[1,3,4,5,5,7]}
+];
+const LETTERS='CDEFGAB',LPC=[0,2,4,5,7,9,11];
+const accStr=a=>a>0?'♯'.repeat(a):a<0?'♭'.repeat(-a):'';
+const degFn=d=>d===1?'r':d===3?'t':d===5?'f':d===7?'s':'x';
+function spellScale(tonic,sc){
+  const deg=sc.deg||[1,2,3,4,5,6,7];
+  return sc.st.map((st,i)=>{const d=deg[i],L=(tonic.L+d-1)%7,pc=(tonic.pc+st)%12,a=((pc-LPC[L]+18)%12)-6,da=st-MAJ[d-1];
+    return{pc,L,d,name:LETTERS[L]+accStr(a),acc:a,lab:accStr(da)+d,fn:da&&d===5&&sc.id==='blues'?'x':degFn(d)};});
+}
+// spell a root on a black key whichever way gives the scale fewer accidentals
+function bestTonic(pc,sc){
+  const opts=[];for(let L=0;L<7;L++){const a=((pc-LPC[L]+18)%12)-6;if(Math.abs(a)<=1)opts.push({pc,L,a});}
+  const nat=opts.find(o=>o.a===0);if(nat)return nat;
+  let best=null;
+  for(const o of opts){const n=spellScale(o,sc).reduce((t,x)=>t+Math.abs(x.acc),0)+(o.a<0&&pc===6?0.5:0)+(o.a>0&&pc!==6?0.1:0);
+    if(!best||n<best.n)best={...o,n};}
+  return best;
+}
+let SC={root:2,type:'ionian',lab:'name',path:0,ud:false,speed:'med'};
+try{const sv=JSON.parse(localStorage.getItem('c9-scale')||'null');if(sv&&typeof sv==='object')SC=Object.assign(SC,sv);}catch(e){}
+function scSave(){try{localStorage.setItem('c9-scale',JSON.stringify(SC))}catch(e){}}
+let scaleByPc={},scNotes=[],scTonic=null,scPaths=[],scRun=[],scCur=-1,scTimers=[],scPlaying=false;
+const SPEEDS={slow:['Slow',0.55],med:['Medium',0.34],quick:['Quick',0.2]};
+const curScale=()=>SCALES.find(x=>x.id===SC.type)||SCALES[0];
+
+function scaleSetup(){
+  const sc=curScale();scTonic=bestTonic(SC.root,sc);scNotes=spellScale(scTonic,sc);
+  scaleByPc={};scaleSpell={};scNotes.forEach(n=>{if(!scaleByPc[n.pc])scaleByPc[n.pc]=n;scaleSpell[n.pc]=n.name;});
+  scaleFlat=scTonic.a<0||scNotes.some(n=>n.acc<0);
+  // paths: every root pitch where one or two whole octaves of the scale are on the instrument
+  const have=new Set(cells().map(c=>c.midi)),pcs=new Set(scNotes.map(n=>n.pc)),all=[...have].sort((a,b)=>a-b);
+  const full=(a,b)=>{for(let m=a;m<=b;m++)if(pcs.has(m%12)&&!have.has(m))return false;return true;};
+  scPaths=[];
+  [12,24].forEach(span=>all.forEach(m=>{if(m%12===SC.root&&full(m,m+span)){
+    const ms=[];for(let x=m;x<=m+span;x++)if(pcs.has(x%12))ms.push(x);scPaths.push({from:m,span,ms});}}));
+  if(SC.path>=scPaths.length)SC.path=scPaths.length?0:-1;
+  if(SC.path<0&&scPaths.length&&SC.path!==-2)SC.path=0;
+  buildRun();
+}
+// place a run of notes with strictly alternating hands, by the same search as the tune walkthrough
+function placeRun(ms){
+  const C=cells(),spots=mi=>C.filter(c=>c.midi===mi).map(c=>({col:c.col,row:c.row,midi:mi}));
+  const hands=ms.map((_,i)=>i%2===0?W.lead:opp(W.lead)),key=p=>p?p.col+p.row:'-';
+  let layer=new Map([['-|-',{cost:0,R:null,L:null,back:null,p:null}]]);
+  ms.forEach((mi,i)=>{
+    const h=hands[i],next=new Map();
+    for(const st of layer.values())for(const p of spots(mi)){
+      let cost=st.cost;const pos={R:st.R,L:st.L};
+      if(pos[h])cost+=dist(pos[h],p);pos[h]=p;
+      if(pos.L&&pos.R&&XU[pos.L.col]>XU[pos.R.col])cost+=5;
+      const k=key(pos.R)+'|'+key(pos.L),prev=next.get(k);
+      if(!prev||prev.cost>cost)next.set(k,{cost,R:pos.R,L:pos.L,back:st,p});
+    }
+    layer=next;
+  });
+  if(!layer.size)return[];
+  let b=[...layer.values()].reduce((x,y)=>y.cost<x.cost?y:x);const out=[];
+  for(let i=ms.length-1;i>=0;i--){out[i]={midi:ms[i],pos:b.p,hand:hands[i]};b=b.back;}
+  return out;
+}
+function buildRun(){
+  scStop();const P_=scPaths[SC.path];
+  if(!P_){scRun=[];scCur=-1;return;}
+  const ms=SC.ud?P_.ms.concat(P_.ms.slice(0,-1).reverse()):P_.ms;
+  scRun=placeRun(ms);scCur=-1;
+}
+
+function scaleControls(){
+  const sc=curScale();
+  const R=document.getElementById('scRoots');R.innerHTML='';
+  for(let pc=0;pc<12;pc++){const t=bestTonic(pc,sc);btn(R,LETTERS[t.L]+accStr(t.a),pc===SC.root,()=>{SC.root=pc;SC.path=0;scaleRefresh();});}
+  const Ty=document.getElementById('scTypes');Ty.innerHTML='';
+  SCALES.forEach(x=>btn(Ty,x.name,x.id===SC.type,()=>{SC.type=x.id;SC.path=0;scaleRefresh();}));
+  const Lb=document.getElementById('scLab');Lb.innerHTML='';
+  [['name','Note names'],['deg','Scale degrees']].forEach(([v,l])=>btn(Lb,l,SC.lab===v,()=>{SC.lab=v;scaleRefresh();}));
+  const Pa=document.getElementById('scPaths');Pa.innerHTML='';
+  if(!scPaths.length){const p=document.createElement('span');p.className='status';p.textContent='No whole octave of this scale is on your dulcimer as tuned.';Pa.appendChild(p);}
+  scPaths.forEach((x,i)=>btn(Pa,`From ${lab(x.from)} · ${x.span===12?'one octave':'two octaves'}`,i===SC.path,()=>{SC.path=i;scaleRefresh();}));
+  if(scPaths.length)btn(Pa,'No path',SC.path===-2,()=>{SC.path=-2;scaleRefresh();});
+  const Sp=document.getElementById('scSpeed');Sp.innerHTML='';
+  Object.entries(SPEEDS).forEach(([k,[l]])=>btn(Sp,l,SC.speed===k,()=>{SC.speed=k;scaleControls();scSave();}));
+  document.getElementById('scUD').setAttribute('aria-pressed',SC.ud);
+  document.getElementById('scRunRow').hidden=!scRun.length;
+  const tr=document.getElementById('scTuneRow'),tb=document.getElementById('scTune');
+  if(P&&melody.length){const md=MAJ.indexOf((P.tonic-P.major+12)%12),ts=SCALES[md<0?0:md];
+    tr.hidden=false;const tt=bestTonic(P.tonic,ts);tb.textContent=`Match the tune: ${LETTERS[tt.L]+accStr(tt.a)} ${ts.name.toLowerCase()}`;
+    tb.onclick=()=>{SC.root=P.tonic;SC.type=ts.id;SC.path=0;scaleRefresh();};}
+  else tr.hidden=true;
+  scaleInfo();
+}
+function scaleInfo(){
+  const sc=curScale();
+  document.getElementById('scFormula').textContent=scNotes.map(n=>n.lab).join(' · ');
+  document.getElementById('scSteps').textContent='Steps: '+sc.st.map((s,i)=>{const d=(i+1<sc.st.length?sc.st[i+1]:12)-s;return d===1?'H':d===2?'W':d===3?'W+H':d;}).join(' ');
+  let rel='';
+  if(sc.mode){const pp=(SC.root-MAJ[sc.mode]+12)%12,pt=bestTonic(pp,SCALES[0]);
+    rel=`Same notes as ${LETTERS[pt.L]+accStr(pt.a)} major, starting from its ${['','2nd','3rd','4th','5th','6th','7th'][sc.mode]} degree.`;}
+  else if(sc.id==='ionian')rel='The plain major scale. Its modes share its notes, starting from other degrees.';
+  document.getElementById('scRel').textContent=rel;
+  // coverage on this tuning
+  const have=new Set(cells().map(c=>c.midi)),ms=[...have].sort((a,b)=>a-b),lo=ms[0],hi=ms[ms.length-1];
+  const pcs=new Set(scNotes.map(n=>n.pc)),inR=[];for(let m=lo;m<=hi;m++)if(pcs.has(m%12))inR.push(m);
+  const miss=inR.filter(m=>!have.has(m)),never=scNotes.filter(n=>!ms.some(m=>m%12===n.pc)).map(n=>n.name);
+  let best=[0,-1],s0=0;inR.forEach((m,i)=>{if(!have.has(m))s0=i+1;else if(i-s0>best[1]-best[0])best=[s0,i];});
+  const span=best[1]>=best[0]?inR[best[1]]-inR[best[0]]:0;
+  const octs=x=>{const h=Math.round(x/6)/2;return h<1?'less than an octave':`about ${Math.floor(h)===h?h:Math.floor(h)+'½'} octave${h>1?'s':''}`;};
+  let t;
+  if(never.length)t=`${never.join(' and ')} ${never.length>1?'are':'is'} nowhere on your dulcimer as tuned, so the full scale can't be played. `;
+  else if(!miss.length)t=`Every note of the scale is here, across the whole instrument from ${lab(inR[0])} to ${lab(inR[inR.length-1])}. `;
+  else t='';
+  if(!never.length&&miss.length){
+    t+=`Unbroken from ${lab(inR[best[0]])} to ${lab(inR[best[1]])}, ${octs(span)}. `;
+    const ml=miss.map(lab);t+=`Missing elsewhere: ${ml.slice(0,8).join(', ')}${ml.length>8?`, and ${ml.length-8} more`:''}.`;
+  }
+  document.getElementById('scCover').textContent=t.trim();
+}
+function scaleReadout(){
+  const sc=curScale();
+  document.getElementById('cname').textContent=`${LETTERS[scTonic.L]+accStr(scTonic.a)} ${sc.name.toLowerCase()}`;
+  document.getElementById('ctones').textContent=scNotes.map(n=>`${n.name} (${n.lab})`).join('  ');
+  const s=scRun[scCur];
+  document.getElementById('cwarn').textContent=s?`${lab(s.midi)} · ${s.hand==='R'?'right':'left'} hand · ${placeName(s.pos)}`:'';
+  document.getElementById('cwarn').style.color=s?'var(--ink)':'';
+}
+function drawScaleRun(){
+  if(!scRun.length)return;
+  const hc=h=>h==='R'?'var(--rh)':'var(--lh)',Pt=p=>[X[p.col],Y(p.row)];
+  const seen=new Set();
+  for(let i=1;i<scRun.length;i++){const a=scRun[i-1].pos,b=scRun[i].pos,k=a.col+a.row+b.col+b.row;if(seen.has(k))continue;seen.add(k);
+    const [x1,y1]=Pt(a),[x2,y2]=Pt(b);el('line',{x1,y1,x2,y2,stroke:'var(--ink)','stroke-width':2,opacity:.3});}
+  scRun.forEach((s,i)=>{const [x,y]=Pt(s.pos);el('circle',{cx:x,cy:y,r:19,fill:'none',stroke:'var(--ink)','stroke-width':2,opacity:.75});
+    if(!SC.ud||i<=scRun.length/2){el('circle',{cx:x-17,cy:y+14,r:8,fill:hc(s.hand)});
+      el('text',{x:x-17,y:y+18,'text-anchor':'middle','font-size':10,'font-weight':700,fill:'var(--panel)'}).textContent=s.hand;}});
+  const s=scRun[scCur];
+  if(s){const [x,y]=Pt(s.pos);el('circle',{cx:x,cy:y,r:24,fill:hc(s.hand),opacity:.22});el('circle',{cx:x,cy:y,r:21,fill:'none',stroke:hc(s.hand),'stroke-width':3.5});}
+}
+function scStep(d){if(!scRun.length)return;scStop();scCur=Math.max(0,Math.min(scRun.length-1,scCur+d));draw();pluck(scRun[scCur].midi);}
+function scStop(){scPlaying=false;scTimers.forEach(clearTimeout);scTimers=[];const b=document.getElementById('scPlay');if(b)b.textContent='Play';}
+function scPlay(){
+  if(scPlaying){scStop();return;}if(!scRun.length||!ensureAC())return;
+  scPlaying=true;document.getElementById('scPlay').textContent='Stop';
+  const gap=SPEEDS[SC.speed][1],t0=ac.currentTime+0.08;
+  scRun.forEach((s,i)=>{voice(s.midi,t0+i*gap,1);scTimers.push(setTimeout(()=>{scCur=i;draw();},(0.08+i*gap)*1000));});
+  scTimers.push(setTimeout(()=>{scStop();},(0.08+scRun.length*gap)*1000+400));
+}
+function scaleRefresh(){scaleSetup();scaleControls();draw();scSave();}
+document.getElementById('scPrev').onclick=()=>scStep(-1);
+document.getElementById('scNext').onclick=()=>scStep(1);
+document.getElementById('scPlay').onclick=scPlay;
+document.getElementById('scUD').onclick=()=>{SC.ud=!SC.ud;buildRun();scaleControls();draw();scSave();};
+document.addEventListener('keydown',e=>{
+  if(mode!=='scales'||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  if(e.key==='ArrowRight'){e.preventDefault();scStep(1);}else if(e.key==='ArrowLeft'){e.preventDefault();scStep(-1);}
+});
+
 function setMode(m){
   mode=m;try{localStorage.setItem('c9-mode',m)}catch(e){}
-  stop();
-  const walk=m==='walk';
-  document.getElementById('mChords').setAttribute('aria-pressed',!walk);
+  stop();scStop();
+  const walk=m==='walk',scales=m==='scales',chords=m==='chords';
+  document.getElementById('mChords').setAttribute('aria-pressed',chords);
+  document.getElementById('mScales').setAttribute('aria-pressed',scales);
   document.getElementById('mWalk').setAttribute('aria-pressed',walk);
   ['walk','transport','legWalk'].forEach(id=>document.getElementById(id).hidden=!walk);
-  ['chordControls','chordNotes','legChords'].forEach(id=>document.getElementById(id).hidden=walk);
+  ['scalePanel','legScales'].forEach(id=>document.getElementById(id).hidden=!scales);
+  ['chordControls','chordNotes','legChords'].forEach(id=>document.getElementById(id).hidden=!chords);
+  document.getElementById('cwarn').style.color='';
+  if(scales){scaleSetup();scaleControls();}
   refresh();
   if(walk){renderStrip();scoreLetters();hiScore();}
 }
 document.getElementById('mChords').onclick=()=>setMode('chords');
+document.getElementById('mScales').onclick=()=>setMode('scales');
 document.getElementById('mWalk').onclick=()=>setMode('walk');
 
 walkControls();loadTune();setMode(mode);
